@@ -1,7 +1,7 @@
 import cv2
 import numpy as np
 import os
-
+print("Christian Garcia Jimenez Nc = 0068")
 # ==========================================
 # DATOS DEL ALUMNO PARA TÍTULOS
 # ==========================================
@@ -136,3 +136,4 @@ cv2.waitKey(0)
 
 cv2.destroyAllWindows()
 print("Proceso finalizado. Imágenes guardadas en la carpeta 'imagenes_salida'.")
+print("Christian Garcia Jimenez Nc = 0068")
