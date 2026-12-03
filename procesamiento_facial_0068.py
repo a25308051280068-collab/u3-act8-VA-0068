@@ -102,32 +102,53 @@ rows, cols = img_original.shape[:2]
 M = cv2.getRotationMatrix2D((cols / 2, rows / 2), angle, 1)
 img_rotated = cv2.warpAffine(img_original, M, (cols, rows))
 
+# Actualizar coordenadas del rostro a la imagen rotada
+esquinas = np.array([
+    [x, y, 1],
+    [x + w, y, 1],
+    [x, y + h, 1],
+    [x + w, y + h, 1]
+])
+esquinas_rotadas = M.dot(esquinas.T).T
+
+x_rot = int(np.min(esquinas_rotadas[:, 0]))
+y_rot = int(np.min(esquinas_rotadas[:, 1]))
+w_rot = int(np.max(esquinas_rotadas[:, 0])) - x_rot
+h_rot = int(np.max(esquinas_rotadas[:, 1])) - y_rot
+
 comparacion_rotacion = np.hstack((img_original, img_rotated))
 cv2.imshow(f"6. Original vs Rotada ({angle:.2f} grados) - {autor}", comparacion_rotacion)
 cv2.waitKey(0)
 
 # ==========================================
-# 6. VISTA PREVIA DE CUADROS Y RECORTE CON PADDING
+# 6. VISTA PREVIA DE CUADROS Y RECORTE EXACTO (CUADRO INTERIOR)
 # ==========================================
 p = 25
 
-y1 = max(0, y - p)
-y2 = min(rows, y + h + p)
-x1 = max(0, x - p)
-x2 = min(cols, x + w + p)
+# Coordenadas del cuadro interior (rostro exacto)
+x_in1 = max(0, x_rot)
+y_in1 = max(0, y_rot)
+x_in2 = min(cols, x_rot + w_rot)
+y_in2 = min(rows, y_rot + h_rot)
 
-# Crear una copia de la imagen rotada para dibujar ambos cuadros sin afectar el recorte
+# Coordenadas del cuadro exterior (referencia con padding)
+x1 = max(0, x_rot - p)
+y1 = max(0, y_rot - p)
+x2 = min(cols, x_rot + w_rot + p)
+y2 = min(rows, y_rot + h_rot + p)
+
+# Crear copia para mostrar ambos cuadros
 img_cuadros_recorte = img_rotated.copy()
-# Cuadro interior: detección original del rostro
-cv2.rectangle(img_cuadros_recorte, (x, y), (x + w, y + h), (0, 255, 0), 2)
-# Cuadro exterior: área con padding para el recorte
+# Cuadro interior: área exacta que se recortará
+cv2.rectangle(img_cuadros_recorte, (x_in1, y_in1), (x_in2, y_in2), (0, 255, 0), 2)
+# Cuadro exterior: referencia con margen
 cv2.rectangle(img_cuadros_recorte, (x1, y1), (x2, y2), (0, 255, 0), 2)
 
-cv2.imshow(f"7. Area de Recorte (Original vs Padding) - {autor}", img_cuadros_recorte)
+cv2.imshow(f"7. Area de Recorte (Cuadro Interior vs Padding) - {autor}", img_cuadros_recorte)
 cv2.waitKey(0)
 
-# Realizar el recorte limpio sobre img_rotated
-crop = img_rotated[y1:y2, x1:x2]
+# Recortar usando las coordenadas del cuadro interior (y_in1:y_in2, x_in1:x_in2)
+crop = img_rotated[y_in1:y_in2, x_in1:x_in2]
 cv2.imwrite(os.path.join(carpeta_salida, "crop.jpg"), crop)
 cv2.imshow(f"8. Rostro Recortado (crop.jpg) - {autor}", crop)
 cv2.waitKey(0)
