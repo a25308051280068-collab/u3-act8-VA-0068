@@ -19,6 +19,9 @@
 ## Original vs Rotada
 ![alt text](image-5.png)
 
+## Angulos a recortar 
+![alt text](image-8.png)
+
 ## Rostro recortado
 ![alt text](image-6.png)
 

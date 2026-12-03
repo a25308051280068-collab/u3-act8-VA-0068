@@ -1,6 +1,7 @@
 import cv2
 import numpy as np
 import os
+
 print("Christian Garcia Jimenez Nc = 0068")
 # ==========================================
 # DATOS DEL ALUMNO PARA TÍTULOS
@@ -106,7 +107,7 @@ cv2.imshow(f"6. Original vs Rotada ({angle:.2f} grados) - {autor}", comparacion_
 cv2.waitKey(0)
 
 # ==========================================
-# 6. RECORTE CON PADDING
+# 6. VISTA PREVIA DE CUADROS Y RECORTE CON PADDING
 # ==========================================
 p = 25
 
@@ -115,9 +116,20 @@ y2 = min(rows, y + h + p)
 x1 = max(0, x - p)
 x2 = min(cols, x + w + p)
 
+# Crear una copia de la imagen rotada para dibujar ambos cuadros sin afectar el recorte
+img_cuadros_recorte = img_rotated.copy()
+# Cuadro interior: detección original del rostro
+cv2.rectangle(img_cuadros_recorte, (x, y), (x + w, y + h), (0, 255, 0), 2)
+# Cuadro exterior: área con padding para el recorte
+cv2.rectangle(img_cuadros_recorte, (x1, y1), (x2, y2), (0, 255, 0), 2)
+
+cv2.imshow(f"7. Area de Recorte (Original vs Padding) - {autor}", img_cuadros_recorte)
+cv2.waitKey(0)
+
+# Realizar el recorte limpio sobre img_rotated
 crop = img_rotated[y1:y2, x1:x2]
 cv2.imwrite(os.path.join(carpeta_salida, "crop.jpg"), crop)
-cv2.imshow(f"7. Rostro Recortado (crop.jpg) - {autor}", crop)
+cv2.imshow(f"8. Rostro Recortado (crop.jpg) - {autor}", crop)
 cv2.waitKey(0)
 
 # ==========================================
@@ -131,7 +143,7 @@ resize_lanczos = cv2.resize(crop, (ancho_final, alto_final), interpolation=cv2.I
 cv2.imwrite(os.path.join(carpeta_salida, "rostro_final.jpg"), resize_lanczos)
 
 comparacion_resize = np.hstack((resize_cubic, resize_lanczos))
-cv2.imshow(f"8. Redimensionado: Cubic vs Lanczos - {autor}", comparacion_resize)
+cv2.imshow(f"9. Redimensionado: Cubic vs Lanczos - {autor}", comparacion_resize)
 cv2.waitKey(0)
 
 cv2.destroyAllWindows()
