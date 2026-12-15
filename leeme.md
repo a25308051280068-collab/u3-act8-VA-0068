@@ -28,3 +28,5 @@
 ## Redimensionado de imagen 
 ![alt text](image-10.png)
 
+## Resultado de terminal
+![alt text](image-11.png)
